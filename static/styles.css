@@ -477,7 +477,7 @@ tr:nth-child(even) td {
   position: relative;
   isolation: isolate;
   max-width: 680px;
-  margin: 26px auto 16px;
+  margin: 38px auto 16px;
 }
 
 .draw-marker {
@@ -489,13 +489,26 @@ tr:nth-child(even) td {
 
 .draw-pointer {
   position: absolute;
-  top: -25px;
+  bottom: calc(100% - 5px);
   left: 50%;
+  width: clamp(16px, 5vw, 46px);
+  height: clamp(18px, 5.5vw, 42px);
   transform: translateX(-50%);
-  font: 900 64px/1 system-ui, sans-serif;
-  color: #cf1529;
-  -webkit-text-stroke: 2px #fff;
-  text-shadow: 0 2px 5px #000b;
+  filter: drop-shadow(0 1px 2px #0008);
+}
+
+.draw-pointer::before,
+.draw-pointer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: #fff;
+}
+
+.draw-pointer::after {
+  inset: 2px 3px 4px;
+  background: #cf1529;
 }
 
 .draw-disc canvas {
@@ -536,5 +549,14 @@ tr:nth-child(even) td {
 @media (max-width: 640px) {
   .draw-layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .draw-disc {
+    margin-top: 26px;
+  }
+
+  .draw-pointer {
+    max-width: 26px;
+    max-height: 28px;
   }
 }
