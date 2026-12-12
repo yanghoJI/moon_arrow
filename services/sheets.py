@@ -25,6 +25,7 @@ ROUND_SHOT_HEADERS = (
     ("2-1", "2-2", "2-3", "2-4", "2-5"),
     ("3-1", "3-2", "3-3", "3-4", "3-5"),
 )
+NOTICE_HEADERS = ("공지시간", "내용", "공개 여부")
 
 class RankItem(TypedDict):
     name: str
@@ -341,17 +342,17 @@ def make_teams(rankings: list, num_teams: int) -> list:
 async def fetch_notices(spreadsheet_id: Optional[str] = None) -> list:
     try:
         rows = await _fetch_csv(settings.get_csv_url("board", spreadsheet_id))
+        if not rows:
+            return []
+        header_index = _find_header_index(rows, NOTICE_HEADERS)
     except (httpx.HTTPError, ValueError) as exc:
         print(f"[board] 공지 탭을 사용할 수 없어 비활성화합니다: {exc}")
         return []
-    if not rows:
-        return []
 
+    headers = rows[header_index]
     items = []
-    for cols in rows[3:]:
-        while len(cols) <= 3:
-            cols.append("")
-        body = cols[2].strip()
-        if body and cols[3].strip() == "1":
-            items.append(NoticeItem(time=cols[1].strip(), body=body))
+    for cols in rows[header_index + 1:]:
+        row = _row_to_dict(headers, cols)
+        if row["내용"] and row["공개 여부"] == "1":
+            items.append(NoticeItem(time=row["공지시간"], body=row["내용"]))
     return list(reversed(items))
