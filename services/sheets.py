@@ -2,6 +2,7 @@ import csv
 import io
 import math
 import time
+from html.parser import HTMLParser
 from typing import Optional, TypedDict
 
 import httpx
@@ -231,6 +232,30 @@ async def fetch_rank_sheet(spreadsheet_id: Optional[str] = None) -> tuple:
     """rank 시트를 한 번만 fetch해서 rankings와 squads를 함께 반환."""
     rows = await _fetch_csv(settings.get_csv_url("rank", spreadsheet_id))
     return _parse_rankings(rows), _parse_squads(rows)
+
+
+class _DocumentTitleParser(HTMLParser):
+    title = ""
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "meta":
+            attrs = dict(attrs)
+            if attrs.get("property") == "og:title":
+                self.title = (attrs.get("content") or "").strip()
+
+
+async def fetch_document_title(spreadsheet_id: str) -> str:
+    try:
+        async with httpx.AsyncClient(follow_redirects=True, timeout=3) as client:
+            response = await client.get(settings.spreadsheet_url(spreadsheet_id))
+            response.raise_for_status()
+    except httpx.HTTPError:
+        return ""
+    if response.url.host != "docs.google.com":
+        return ""
+    parser = _DocumentTitleParser()
+    parser.feed(response.text)
+    return parser.title
 
 
 def team_score_diff(teams: list) -> int:

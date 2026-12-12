@@ -88,6 +88,21 @@
         <input id="sheet-url" name="url" type="url" value="{{ spreadsheet_url }}" required>
         <button class="btn" type="submit">저장</button>
       </form>
+      <h3>시트 사용 이력</h3>
+      <ul class="sheet-history">
+        {% for sheet in sheet_history %}
+        <li>
+          <div>
+            <a href="{{ sheet.url }}" target="_blank" rel="noopener" {% if sheet.active %}aria-current="true"{% endif %}>{{ sheet.title or sheet.spreadsheet_id }}</a>
+            <span class="sheet-last-used">{{ sheet.last_used }}</span>
+          </div>
+          <form method="get" action="/api/sheets">
+            <input type="hidden" name="url" value="{{ sheet.url }}">
+            <button class="btn" type="submit" {% if sheet.active %}disabled{% endif %}>{{ "사용 중" if sheet.active else "적용" }}</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
     </div>
   </div>
 

@@ -39,13 +39,19 @@ async def _refresh_cache():
             print(f"[cache] 갱신 실패: {cache['last_error']}")
             return False
 
-        cache["rankings"] = rankings
-        cache["squads"] = squads
-        cache["notices"] = notices
-        cache["last_updated"] = datetime.now().strftime("%H:%M:%S")
-        cache["last_error"] = None
+        _update_cache(rankings, squads, notices)
         print(f"[cache] 갱신 완료: {cache['last_updated']}")
         return True
+
+
+def _update_cache(rankings, squads, notices):
+    cache.update(
+        rankings=rankings,
+        squads=squads,
+        notices=notices,
+        last_updated=datetime.now().strftime("%H:%M:%S"),
+        last_error=None,
+    )
 
 
 async def _auto_refresh_cache():
@@ -160,6 +166,10 @@ async def index(request: Request):
 
 @app.get("/admin", response_class=HTMLResponse)
 async def admin(request: Request):
+    history = settings.sheet_history()
+    current_sheet = next(entry for entry in history if entry["active"])
+    if not current_sheet["title"]:
+        current_sheet["title"] = await sheets.fetch_document_title(current_sheet["spreadsheet_id"])
     eligible_count = len(sheets.eligible_team_players(cache["rankings"]))
     sit_out_count = len([item for item in cache["rankings"] if item.get("is_sit_out")])
     duplicate_participants = sheets.duplicate_participants(cache["rankings"])
@@ -177,7 +187,8 @@ async def admin(request: Request):
         "last_updated": cache["last_updated"],
         "last_error": cache["last_error"],
         "refresh_interval": REFRESH_INTERVAL_SECONDS,
-        "spreadsheet_url": settings.get_spreadsheet_url(),
+        "spreadsheet_url": current_sheet["url"],
+        "sheet_history": history,
         "sheet_saved": request.query_params.get("sheet_saved"),
         "sheet_error": request.query_params.get("sheet_error"),
     })
@@ -187,13 +198,25 @@ async def admin(request: Request):
 async def api_sheets(url: str):
     try:
         spreadsheet_id = settings.parse_spreadsheet_id(url)
-        await sheets.fetch_rank_sheet(spreadsheet_id)
+        async with refresh_lock:
+            current_sheet = next(entry for entry in settings.sheet_history() if entry["active"])
+            current_id = current_sheet["spreadsheet_id"]
+            (rankings, squads), notices, document_title = await asyncio.gather(
+                sheets.fetch_rank_sheet(spreadsheet_id),
+                sheets.fetch_notices(spreadsheet_id),
+                sheets.fetch_document_title(spreadsheet_id),
+            )
+            previous_title = current_sheet["title"]
+            if current_id != spreadsheet_id and not previous_title:
+                previous_title = await sheets.fetch_document_title(current_id)
+            settings.save_spreadsheet_id(spreadsheet_id, document_title, previous_title)
+            _update_cache(rankings, squads, notices)
+            if current_id != spreadsheet_id:
+                cache.update(teams=[], num_teams=0, team_diff=0)
     except Exception as exc:
         query = urlencode({"sheet_error": str(exc)})
         return RedirectResponse(url=f"/admin?{query}", status_code=303)
 
-    settings.save_spreadsheet_id(spreadsheet_id)
-    await _refresh_cache()
     return RedirectResponse(url="/admin?sheet_saved=1", status_code=303)
 
 
