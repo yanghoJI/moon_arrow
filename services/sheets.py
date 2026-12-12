@@ -28,6 +28,7 @@ ROUND_SHOT_HEADERS = (
 
 class RankItem(TypedDict):
     name: str
+    squad_num: str
     group: str
     dum: str
     hap_si: int
@@ -147,6 +148,7 @@ def _parse_rankings(rows: list) -> list:
         third_round_shots, third_round_display = _round_values(row, ROUND_SHOT_HEADERS[2])
         items.append(RankItem(
             name=name,
+            squad_num=row.get("작대", ""),
             group=row.get("그룹", ""),
             dum=row.get("덤", ""),
             hap_si=_safe_int(row.get("합시", "")),

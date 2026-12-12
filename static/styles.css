@@ -458,3 +458,83 @@ tr:nth-child(even) td {
   color: #888;
   font-style: italic;
 }
+
+.draw-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
+  max-width: 1120px;
+  margin: 16px auto;
+  text-align: left;
+}
+
+.draw-wheel {
+  text-align: center;
+  align-self: start;
+}
+
+.draw-disc {
+  position: relative;
+  isolation: isolate;
+  max-width: 680px;
+  margin: 26px auto 16px;
+}
+
+.draw-marker {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.draw-pointer {
+  position: absolute;
+  top: -25px;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 900 64px/1 system-ui, sans-serif;
+  color: #cf1529;
+  -webkit-text-stroke: 2px #fff;
+  text-shadow: 0 2px 5px #000b;
+}
+
+.draw-disc canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.draw-person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  cursor: pointer;
+}
+
+.draw-squad + .draw-squad {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #ccc;
+}
+
+.draw-squad h2 {
+  margin-bottom: 4px;
+}
+
+.draw-result {
+  min-height: 1.5em;
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+#draw-spin:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+@media (max-width: 640px) {
+  .draw-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

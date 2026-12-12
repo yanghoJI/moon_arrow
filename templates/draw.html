@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}참가자 추첨{% endblock %}
+
+{% block content %}
+  <h1>참가자 추첨</h1>
+  <div class="page-actions"><a class="btn" href="/admin">운영자 페이지</a></div>
+  {% if squads %}
+  <div class="draw-layout">
+    <section class="admin-panel draw-wheel">
+      <div class="draw-disc" aria-hidden="true">
+        <canvas id="draw-canvas" width="800" height="800"></canvas>
+        <div id="draw-pointers"><div class="draw-marker"><span class="draw-pointer">▼</span></div></div>
+      </div>
+      <label for="draw-pointer-count">바늘 개수</label>
+      <select id="draw-pointer-count">
+        {% for number in range(1, 6) %}
+        <option value="{{ number }}">{{ number }}개</option>
+        {% endfor %}
+      </select>
+      <button class="btn" id="draw-spin" type="button" disabled>돌리기</button>
+      <p id="draw-result" class="draw-result" role="status"></p>
+    </section>
+    <section class="admin-panel">
+      <fieldset id="draw-participants">
+        <legend>참가자 <span id="draw-count"></span></legend>
+        <p>체크된 참가자만 추첨에 포함됩니다.</p>
+        {% for squad, participants in squads.items() %}
+        <section class="draw-squad">
+          <h2>{{ squad ~ "작대" if squad else "작대 미배정" }}</h2>
+          {% for person in participants %}
+          <label class="draw-person">
+            <input type="checkbox" data-name="{{ person.name }}" data-squad="{{ squad }}" checked>
+            <span>{{ person.name }}{% if person.group %} · {{ "좌불" if person.is_sit_out else person.group }}{% endif %}</span>
+          </label>
+          {% endfor %}
+        </section>
+        {% endfor %}
+      </fieldset>
+    </section>
+  </div>
+  <script src="/static/draw.js" defer></script>
+  {% else %}
+  <p>등록된 참가자가 없습니다.</p>
+  {% endif %}
+{% endblock %}

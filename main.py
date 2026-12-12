@@ -220,6 +220,17 @@ async def api_sheets(url: str):
     return RedirectResponse(url="/admin?sheet_saved=1", status_code=303)
 
 
+@app.get("/admin/draw", response_class=HTMLResponse)
+async def draw(request: Request):
+    squads = {}
+    for participant in cache["rankings"]:
+        squads.setdefault(participant["squad_num"], []).append(participant)
+    return templates.TemplateResponse("draw.html", {
+        "request": request,
+        "squads": squads,
+    })
+
+
 @app.get("/rank", response_class=HTMLResponse)
 async def rank(request: Request, group: Optional[str] = None):
     groups = sheets.available_groups(cache["rankings"])
