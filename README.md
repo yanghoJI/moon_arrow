@@ -140,3 +140,36 @@ Google Sheets 공유 주소는 `/admin` 운영자 페이지에서 저장할 수 
 참가자 중복 기준은 `rank` 탭의 `이름`입니다. 서버는 같은 이름이 2회 이상 나오면 `/admin`에 중복 의심 목록을 표시합니다. 시트에서는 같은 기준으로 조건부 서식이나 데이터 유효성 검사를 설정해 입력 단계에서 한 번 더 막는 방식이 좋습니다.
 
 > 시트 수정 후 반영까지 Google CDN 딜레이가 있을 수 있습니다. `/api/refresh` 호출 후 변경사항이 없으면 잠시 후 재시도하세요.
+
+## 과거 대회 기록 회귀 테스트
+
+코드를 수정한 뒤 프로젝트 루트에서 `python3 -m unittest discover -s tests -v`를
+실행합니다. 기본 테스트는 이름을 대체한 과거 대회 CSV 한 개를 사용해 네트워크 없이
+순위별 합시, 총합과 순별 미시도(`-`)·0중(`0`) 표시를 확인합니다.
+
+등록된 과거 대회 시트의 최신 값과 기대값을 비교하려면 다음을 실행합니다.
+
+```bash
+MOON_ARROW_HISTORICAL_LIVE=1 python3 -m unittest discover -s tests -v
+```
+
+등록 내역에 없는 대회를 별도로 확인하려면 Google 로그인 없이 조회 가능한 공유 링크와
+확정 결과를 아래 형식의 JSON 파일에 저장합니다. `rankings`에는 상위 순위부터
+검증 대상 참가자 전체를 기입합니다. 다음은 참가자가 한 명인 예시입니다.
+
+```json
+{
+  "sheet_url": "https://docs.google.com/spreadsheets/d/SPREADSHEET_ID/edit",
+  "rankings": [
+    {"hap_si": 7, "total": 8, "rounds": ["3", "4", "0"]}
+  ]
+}
+```
+
+특정 그룹만 검증하려면 최상위에 `"group": "각궁"`을 추가합니다.
+기대값은 확정된 대회 결과에서 확인해 입력합니다. 테스트는 실제 `rank` 탭을
+읽어 순위별 수치와 전체 행 수를 비교하며, 운영 시트 설정을 변경하지 않습니다.
+
+```bash
+MOON_ARROW_HISTORICAL_CASE=/path/to/historical-results.json python3 -m unittest discover -s tests -v
+```
