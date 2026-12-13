@@ -47,9 +47,17 @@ class HistoricalResultsTest(unittest.IsolatedAsyncioTestCase):
             ["1", "가", "개량궁", "0", "1", "1", "1", "0", "0"] + ["1"] + [""] * 4 + ["0"] * 5 + [""] * 5,
             ["1", "나", "각궁", "0", "2", "2", "2", "", ""] + ["1", "1"] + [""] * 13,
             ["1", "다", "-", "0", "3", "3", "3", "", ""] + ["1", "1", "1"] + [""] * 12,
+            ["1", "라", "자불", "0", "4", "4", "4", "", ""] + ["1"] * 4 + [""] * 11,
         ]
         with patch("services.sheets._fetch_csv", return_value=rows):
-            rankings, _ = await sheets.fetch_rank_sheet("fixture")
+            rankings, squads = await sheets.fetch_rank_sheet("fixture")
+
+        self.assertEqual(sheets.available_groups(rankings), ["각궁", "개량궁"])
+        self.assertEqual({item["name"] for item in sheets.eligible_team_players(rankings)}, {"가", "나"})
+        self.assertEqual(
+            {member["name"] for member in squads[0]["members"] if member["is_sit_out"]},
+            {"다", "라"},
+        )
 
         self.assertEqual(
             ranking_snapshot(rankings),

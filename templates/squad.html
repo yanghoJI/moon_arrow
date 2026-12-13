@@ -20,7 +20,7 @@
         <li class="member">
           <span class="member-name">{{ member.name }}</span>
           <span class="member-group {% if member.is_sit_out %}sit-out{% endif %}">
-            {% if member.is_sit_out %}좌불{% else %}{{ member.group }}{% endif %}
+            {% if member.is_sit_out %}자불{% else %}{{ member.group }}{% endif %}
           </span>
         </li>
         {% endfor %}

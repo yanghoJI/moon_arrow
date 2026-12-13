@@ -26,6 +26,7 @@ ROUND_SHOT_HEADERS = (
     ("3-1", "3-2", "3-3", "3-4", "3-5"),
 )
 NOTICE_HEADERS = ("공지시간", "내용", "공개 여부")
+SIT_OUT_GROUPS = {"-", "자불"}
 
 class RankItem(TypedDict):
     name: str
@@ -163,7 +164,7 @@ def _parse_rankings(rows: list) -> list:
             first_round_display=first_round_display,
             second_round_display=second_round_display,
             third_round_display=third_round_display,
-            is_sit_out=row.get("그룹", "") == "-",
+            is_sit_out=row.get("그룹", "") in SIT_OUT_GROUPS,
         ))
 
     return items
@@ -202,7 +203,10 @@ def duplicate_participants(rankings: list) -> list:
             duplicates.append({
                 "name": name,
                 "count": len(items),
-                "groups": sorted({item.get("group", "") or "-" for item in items}),
+                "groups": sorted({
+                    "자불" if item.get("is_sit_out") else item.get("group") or "-"
+                    for item in items
+                }),
             })
     return sorted(duplicates, key=lambda item: item["name"])
 
@@ -224,7 +228,7 @@ def _parse_squads(rows: list) -> list:
             squads.setdefault(squad_num, []).append(SquadMember(
                 name=name,
                 group=group,
-                is_sit_out=group == "-",
+                is_sit_out=group in SIT_OUT_GROUPS,
             ))
 
     sorted_keys = sorted(squads, key=lambda k: int(k) if k.isdigit() else 0)

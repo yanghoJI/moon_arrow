@@ -31,7 +31,7 @@
           {% for person in participants %}
           <label class="draw-person">
             <input type="checkbox" data-name="{{ person.name }}" data-squad="{{ squad }}" checked>
-            <span>{{ person.name }}{% if person.group %} · {{ "좌불" if person.is_sit_out else person.group }}{% endif %}</span>
+            <span>{{ person.name }}{% if person.group %} · {{ "자불" if person.is_sit_out else person.group }}{% endif %}</span>
           </label>
           {% endfor %}
         </section>
